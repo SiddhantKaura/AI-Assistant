@@ -1,0 +1,24 @@
+{
+  "messages": [
+    {
+      "content": "Hi there",
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "content": "Hello! I'm your AI assistant at NOVATECH SOLUTIONS. How can I assist you today?",
+      "tool_calls": []
+    },
+    {
+      "content": "What was my previous message ?",
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "content": "Your previous message was: \"Hi there\".",
+      "tool_calls": []
+    }
+  ],
+  "title": "Hi there",
+  "updatedAt": "2026-11-25_01-12-50"
+}

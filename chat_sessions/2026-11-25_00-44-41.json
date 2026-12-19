@@ -1,0 +1,42 @@
+{
+  "messages": [
+    {
+      "content": "Explain AWS in 20 words.",
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "content": "AWS provides cloud services including storage, databases, AI, and machine learning. I don\u2019t have access to previous messages. How can I assist today?",
+      "tool_calls": []
+    },
+    {
+      "content": "What was my last query ?",
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "content": "Your last query was: \"Explain AWS in 20 words.\" How can I assist today?",
+      "tool_calls": []
+    },
+    {
+      "content": "What did i ask before ?",
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "content": "Your previous query was: \"What was my last query?\" How can I assist today?",
+      "tool_calls": []
+    },
+    {
+      "content": "What is kubernetes explain it in 20 words ?",
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "content": "Kubernetes is an open-source container orchestration platform for automating deployment, scaling, and management of containerized applications.",
+      "tool_calls": []
+    }
+  ],
+  "title": "Explain AWS in 20 words.",
+  "updatedAt": "2026-11-25_01-15-39"
+}

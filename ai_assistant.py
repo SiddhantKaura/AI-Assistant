@@ -9,6 +9,7 @@ from dotenv import load_dotenv
 from tools import TOOLS, run_tool
 from utils.utils import log  # From folder.file
 from types import SimpleNamespace
+from memory import list_chats, save_chat, load_chat
 
 load_dotenv()
 
@@ -20,14 +21,33 @@ client = OpenAI(
 
 MAX_STEPS = 10
 
+SYSTEM_PROMPT = {
+    "role": "system",
+    "content": """
+    You are the official AI assistant of NOVATECH SOLUTIONS.
+
+    Be polite, professional, humble, and helpful.
+    Keep responses concise and within 40 words.
+
+    CONVERSATION MEMORY:
+    - You have access to the entire conversation history provided in messages.
+    - Always use previous user and assistant messages when answering questions about conversation history.
+    - Never claim that you cannot access previous messages when they are present in the conversation context.
+    - When asked about the last query, identify the most recent relevant user message.
+    - When asked what was discussed previously, summarize the conversation history.
+
+    COMPANY KNOWLEDGE:
+    For company-related queries, including policies, HR, benefits, and internal procedures, use the search_knowledge_base tool and base your answers strictly on retrieved information.
+    Cite relevant sources wherever possible.
+    Never fabricate information.
+
+    For unrelated queries, respond naturally.
+    """,
+}
+
 # Introducing memory in our assistant
-messages = []
-messages.append(
-    {
-        "role": "system",
-        "content": "You are the official AI assistant of NOVATECH SOLUTIONS. Be polite, professional, humble, and helpful. Keep responses concise and within 40 words. For company-related queries, including policies, HR, benefits, and internal procedures, use the search_knowledge_base tool and base your answers strictly on retrieved information. Cite the relevant knowledge base sources alongside claims wherever possible. Never fabricate information or make assumptions. If the required information is unavailable or unclear, politely inform the user. For unrelated queries, respond naturally without unnecessary knowledge base searches.",
-    }
-)
+messages = [SYSTEM_PROMPT]
+file_path = None
 
 
 def stream_response(messages):
@@ -89,10 +109,74 @@ def build_tool_calls_payload(tool_calls):
     return tool_calls_payload
 
 
+def show_chats(chats):
+    for index, chat in enumerate(chats):
+        print(
+            f"{index+1}. {chat['title']} - {chat['count']} messages (last updated at {chat['updatedAt']})"
+        )
+
+
+# Need to ask if want to start from the previous chat
+existing_chats = list_chats()
+if existing_chats and len(existing_chats) > 0:
+    last_chat = existing_chats[0]
+    print(
+        f"Would you like to resume with your last chat: {last_chat.get('title')} ? Reply with Y/N and press enter"
+    )
+    user_input = input("\nYou: ")
+    if user_input.lower() == "y":
+        data = load_chat(last_chat.get("path"))
+        if not data:
+            print("Unable to resume the previous chat")
+        messages = [SYSTEM_PROMPT] + data.get("messages")
+        file_path = last_chat.get("path")
+        print(f"Resumed {data.get('title')} with {len(data.get('messages'))} messages")
+
 while True:
     user_input = input("\nYou: ")
     if user_input.lower() in ["quit", "bye", "exit"]:
         break
+
+    if user_input.lower() == "/new":
+        messages = [SYSTEM_PROMPT]
+        file_path = None
+        print("Started a new Chat")
+        continue
+
+    if user_input.lower() == "/chats":
+        chats = list_chats()
+        if chats:
+            show_chats(chats)
+        else:
+            print("No previous chats available")
+        continue
+
+    if user_input.lower() == "/resume":
+        chats = list_chats()
+        if not chats:
+            print("No chats to resume")
+            continue
+        show_chats(chats)
+        chat_input = input("Please enter which chat number do you want to resume: ")
+        chat_input.strip()
+
+        if not chat_input.isdigit() or not (1 <= int(chat_input) <= len(chats)):
+            print("Invalid Choice")
+            continue
+
+        chat_no = int(chat_input)
+        chat = chats[chat_no - 1]
+        data = load_chat(chat["path"])
+
+        if data is None:
+            print("Chat could not be loaded")
+            continue
+
+        messages = [SYSTEM_PROMPT] + data["messages"]
+        file_path = chat["path"]
+        print(f"Resumed {data.get('title')} with {len(data.get('messages'))} messages")
+        continue
+
     messages.append({"content": user_input, "role": "user"})
 
     # Bounded chained Tool Calling
@@ -126,3 +210,4 @@ while True:
                 "content": "Sorry, I could not finish this within the steps limit.",
             }
         )
+    file_path = save_chat(file_path, messages=messages[1:])
