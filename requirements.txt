@@ -1,0 +1,6 @@
+chromadb
+fastmcp
+numpy
+openai
+python-dotenv
+requests
